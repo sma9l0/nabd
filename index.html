@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>نبض</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نبض">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141F4D">
+<script>
+  window.CFG = {"key": "mesures_hamid", "nameAr": "حميد", "nameFr": "Hamid", "file": "Hamid"};
+  (function () {
+    var q = location.search, dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+    var on = q.indexOf("theme=dark") >= 0 || (q.indexOf("theme=light") < 0 && dark && dark.matches);
+    document.documentElement.classList.toggle("dark", !!on);
+    // Android appelle setTheme ; sur iPhone on suit le réglage du téléphone
+    window.setTheme = function (d) { document.documentElement.classList.toggle("dark", !!d); };
+    if (dark && dark.addEventListener && q.indexOf("theme=") < 0) dark.addEventListener("change", function (e) { setTheme(e.matches); });
+  })();
+</script>
+<style>
+  @font-face { font-family: "Ruqaa"; src: url("ruqaa.woff2") format("woff2"); font-weight: 700; }
+  :root {
+    --bg: #F8F3E6; --card: #FFFDF8; --ink: #18214A; --muted: #545B7C; --line: #E3D7B8;
+    --royal: #1E2F6B; --royal-2: #2E4699; --royal-soft: #E9ECF7;
+    --gold: #C9982E; --gold-hi: #F1D27F; --gold-ink: #7D5A10;
+    --head-1: #141F4D; --head-2: #2A3F8F; --shadow: 0 5px 16px rgba(24, 33, 74, .09);
+    --ok: #17784C; --ok-bg: #E1F2E9; --high: #B0354A; --high-bg: #F8E3E6; --low: #6B3FAB; --low-bg: #EEE6FA;
+  }
+  html.dark {
+    --bg: #0B1130; --card: #141C45; --ink: #F3ECD8; --muted: #B4BAD6; --line: #2D3876;
+    --royal: #2E4699; --royal-2: #3D58B8; --royal-soft: #1B2558;
+    --gold: #E3B95A; --gold-hi: #F7DC8C; --gold-ink: #F0CC72;
+    --head-1: #070B22; --head-2: #1A2563; --shadow: 0 5px 16px rgba(0, 0, 0, .35);
+    --ok: #5BD39A; --ok-bg: #163B45; --high: #FF8597; --high-bg: #3B2350; --low: #C3A4FF; --low-bg: #2B2A66;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 20px/1.35 Roboto, -apple-system, "Segoe UI", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  body { user-select: none; -webkit-user-select: none; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+  svg { display: block; flex: none; }
+  h1, h2, p { margin: 0; }
+  .num { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; }
+
+  .screen { display: none; flex-direction: column; min-height: 100%; }
+  .screen.on { display: flex; }
+  .body { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+
+  header { color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; display: flex; align-items: center; gap: 12px;
+    border-bottom: 3px solid var(--gold); background-color: var(--head-1);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23E2B54E' stroke-opacity='.2' stroke-width='1.2'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3Cpath d='M0 0L10 10M56 0L46 10M0 56L10 46M56 56L46 46'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(135deg, var(--head-1), var(--head-2)); }
+  header img { width: 62px; height: 62px; }
+  header .name { font: 700 2.1rem/1.45 "Ruqaa", serif; color: var(--gold-hi); }
+  header .sub { font-size: .9rem; line-height: 1.2; color: #F3ECD8; }
+  header .lang { margin-inline-start: auto; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 2px solid var(--gold-hi); background: rgba(7, 11, 34, .45); color: var(--gold-hi); font-weight: 700; font-size: .95rem; }
+  header .back { min-height: 52px; padding: 0 18px 0 12px; border-radius: 26px; background: var(--gold-hi); color: #141F4D; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  [dir=rtl] header .back { padding: 0 12px 0 18px; }
+  [dir=rtl] .flip { transform: scaleX(-1); }
+  header h1 { font-size: 1.2rem; line-height: 1.2; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
+  .st-ok { color: var(--ok); } .st-high { color: var(--high); } .st-low { color: var(--low); }
+  .pill { display: inline-block; border-radius: 30px; padding: 6px 18px; font-weight: 700; }
+  .bg-ok { background: var(--ok-bg); color: var(--ok); } .bg-high { background: var(--high-bg); color: var(--high); } .bg-low { background: var(--low-bg); color: var(--low); }
+  .center { text-align: center; }
+  .muted { color: var(--muted); }
+
+  .big { width: 100%; border-radius: 20px; min-height: 80px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; text-align: start; font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+  .big small { display: block; font-size: .82rem; font-weight: 500; margin-top: 3px; }
+  .big .ic { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .gold { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: #141F4D; box-shadow: 0 4px 0 #9C7419; }
+  .gold .ic { background: #141F4D; color: #F7DC8C; }
+  .blue { background: linear-gradient(180deg, var(--royal-2), var(--royal)); color: #fff; }
+  .blue .ic { background: rgba(255, 255, 255, .16); color: #F7DC8C; }
+  .plain { background: var(--card); border: 2px solid var(--gold); }
+  .plain .ic { background: var(--royal-soft); color: var(--gold-ink); }
+  .big:active, .key:active, .act:active { transform: translateY(2px); }
+  .act { width: 100%; min-height: 66px; border-radius: 18px; padding: 10px 14px; font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .act.line { background: var(--card); border: 2px solid var(--line); }
+  .act.red { background: var(--high-bg); color: var(--high); border: 2px solid var(--high); }
+  .act:disabled { background: var(--royal-soft); color: var(--muted); box-shadow: none; }
+
+  .last .v { font-size: 3.4rem; font-weight: 800; line-height: 1.1; }
+  .v i { font-style: normal; font-weight: 300; opacity: .5; margin: 0 6px; }
+
+  /* Saisie : l'écran du tensiomètre */
+  #entry { height: 100%; min-height: 0; }
+  #entry .body { gap: 10px; padding-top: 10px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 0; }
+  .ask { font-size: 1.3rem; font-weight: 800; line-height: 1.2; text-align: center; }
+  .ask small { display: block; font-size: .85rem; font-weight: 500; color: var(--muted); margin-top: 3px; min-height: 2.4em; }
+  .lcd { flex: none; background: #DDE5DC; color: #141F4D; border: 6px solid #2A3F8F; border-radius: 18px; overflow: hidden; }
+  .lcd button { width: 100%; background: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 14px; min-height: 56px; text-align: start; border-top: 1px solid #B9C5BA; }
+  .lcd button:first-child { border-top: 0; }
+  .lcd .on { background: #F7DC8C; box-shadow: inset 0 0 0 3px #B8871F; }
+  .lcd b { font-size: 1.05rem; } .lcd small { display: block; font-size: .72rem; color: #46507A; }
+  .lcd .on small { color: #4D3B0C; }
+  .lcd .num { font-size: 2.2rem; font-weight: 800; line-height: 1; min-width: 2.2em; text-align: end; }
+  .keys { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(40px, 1fr); gap: 8px; direction: ltr; max-height: 330px; }
+  .key { background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: 1.75rem; font-weight: 700; display: grid; place-items: center; box-shadow: 0 2px 0 var(--line); }
+  .key.del { background: var(--high-bg); color: var(--high); font-size: 1rem; }
+
+  .recap { display: grid; gap: 4px; }
+  .recap div { display: flex; justify-content: space-between; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+  .recap div:last-child { border: 0; }
+  .recap .num { font-size: 2rem; font-weight: 800; }
+  .when { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .when b { display: block; }
+  .chip { min-height: 48px; padding: 0 18px; border-radius: 24px; background: var(--royal-soft); color: var(--ink); font-weight: 700; border: 2px solid var(--line); white-space: nowrap; }
+  .dt { display: grid; gap: 12px; margin-top: 12px; }
+  .dt label { font-weight: 700; }
+  .dt input { display: block; width: 100%; min-height: 58px; margin-top: 4px; padding: 10px 14px; font: inherit; font-size: 1.2rem; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 14px; -webkit-appearance: none; appearance: none; color-scheme: light; text-align: start; }
+  html.dark .dt input { color-scheme: dark; }
+  .warn { background: var(--high-bg); color: var(--high); border: 2px solid var(--high); border-radius: 16px; padding: 12px 14px; font-weight: 700; }
+  [hidden] { display: none !important; }
+
+  .month { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .month h2 { grid-column: 1 / -1; text-align: center; font-size: 1.5rem; }
+  .month button { min-height: 56px; border-radius: 16px; background: var(--card); border: 2px solid var(--gold); font-weight: 700; font-size: .95rem; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; line-height: 1.15; }
+  .month button:disabled { opacity: .3; }
+  .avg .v { font-size: 2.8rem; font-weight: 800; line-height: 1.15; }
+  .counts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; font-size: .9rem; }
+  .counts .pill { padding: 4px 14px; }
+  .item { width: 100%; background: var(--card); border: 1px solid var(--line); border-inline-start: 8px solid; border-radius: 16px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: start; box-shadow: var(--shadow); }
+  .item.ok { border-inline-start-color: var(--ok); } .item.high { border-inline-start-color: var(--high); } .item.low { border-inline-start-color: var(--low); }
+  .item .v { font-size: 1.7rem; font-weight: 800; line-height: 1.15; text-align: end; }
+  .item .s { font-weight: 700; font-size: .9rem; text-align: end; }
+  .item .d { font-weight: 700; align-self: center; } .item .h { color: var(--muted); font-size: .9rem; align-self: center; }
+
+  .steps { display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
+  .steps li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+  .steps .n { width: 44px; height: 44px; border-radius: 50%; background: var(--royal-2); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .steps svg { display: inline-block; vertical-align: -6px; color: #2F7BF6; }
+  .hero { width: 130px; height: 130px; margin: 8px auto 0; display: block; }
+  .toast { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translate(-50%, 200px); background: #141F4D; color: #F7DC8C; border: 2px solid var(--gold); border-radius: 30px; padding: 14px 26px; font-weight: 700; transition: transform .25s, visibility .25s; visibility: hidden; z-index: 9; width: max-content; max-width: 92vw; text-align: center; }
+  .toast.show { visibility: visible; transform: translate(-50%, 0); }
+  .ask-bg { position: fixed; inset: 0; z-index: 8; background: rgba(5, 8, 25, .65); display: none; place-items: center; padding: 20px; }
+  .ask-bg.on { display: grid; }
+  .ask-bg .card { width: 100%; max-width: 420px; display: grid; gap: 14px; }
+  @media (max-height: 700px) { .ask small { min-height: 0; } .ask { font-size: 1.15rem; } .lcd button { min-height: 48px; } .lcd .num { font-size: 1.8rem; } #entry header { padding-bottom: 6px; padding-top: calc(6px + env(safe-area-inset-top)); } }
+</style>
+</head>
+<body>
+
+<section class="screen" id="lang"><div class="body" style="justify-content:center">
+  <img class="hero" src="logo.png" alt="">
+  <button class="big gold" style="justify-content:center;font-size:1.7rem" data-lang="ar" lang="ar">العربية</button>
+  <button class="big blue" style="justify-content:center;font-size:1.7rem" data-lang="fr" lang="fr">Français</button>
+</div></section>
+
+<section class="screen" id="install">
+  <header><img src="logo.png" alt=""><div class="name">نبض</div><button class="lang" data-switch></button></header>
+  <div class="body">
+    <h1 class="center" data-t="insTitle"></h1>
+    <div class="card"><ol class="steps">
+      <li><span class="n">1</span><span><span data-t="ins1"></span> <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 6.5 12 3l4 3.5M7 10H5v11h14V10h-2"/></svg></span></li>
+      <li><span class="n">2</span><span data-t="ins2"></span></li>
+      <li><span class="n">3</span><span data-t="ins3"></span></li>
+      <li><span class="n">4</span><span data-t="ins4"></span></li>
+    </ol></div>
+    <p class="center muted" data-t="insNote"></p>
+  </div>
+</section>
+
+<section class="screen" id="home">
+  <header><img src="logo.png" alt=""><div><div class="name">نبض</div><div class="sub" data-t="sub"></div></div><button class="lang" data-switch></button></header>
+  <div class="body">
+    <div class="card center last" id="last"></div>
+    <button class="big gold" id="goAdd"><span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span><span data-t="add"></span><small data-t="addS"></small></span></button>
+    <button class="big plain" id="goHist"><span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span><span data-t="hist"></span><small data-t="histS"></small></span></button>
+    <button class="big blue" id="goSend"><span class="ic"><svg class="flip" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M21 3 3 10.5l7 3.5 3.5 7L21 3zM10 14 21 3"/></svg></span><span><span data-t="send"></span><small data-t="sendS"></small></span></button>
+  </div>
+</section>
+
+<section class="screen" id="entry">
+  <header><button class="back" data-back></button><h1 id="entryTitle"></h1></header>
+  <div class="body">
+    <div class="ask"><span id="askT"></span><small id="askS"></small></div>
+    <div class="lcd" id="lcd">
+      <button data-f="s"><span><b data-t="big"></b><small>SYS · <span data-t="sys"></span></small></span><span class="num"></span></button>
+      <button data-f="di"><span><b data-t="small"></b><small>DIA · <span data-t="dia"></span></small></span><span class="num"></span></button>
+      <button data-f="pu"><span><b data-t="pulse"></b><small>PUL ♥ · <span data-t="opt"></span></small></span><span class="num"></span></button>
+    </div>
+    <div class="keys" id="keys"></div>
+    <button class="act gold" id="next"></button>
+  </div>
+</section>
+
+<section class="screen" id="confirm">
+  <header><button class="back" data-back></button><h1 data-t="check"></h1></header>
+  <div class="body">
+    <div class="card"><div class="recap" id="recap"></div></div>
+    <div class="center"><span class="pill" id="verdict" style="font-size:1.2rem"></span></div>
+    <div class="warn" id="warn" hidden></div>
+    <div class="card"><div class="when"><div><span class="muted" data-t="when"></span><b id="whenT"></b></div><button class="chip" id="chg" data-t="change"></button></div>
+      <div class="dt" id="dt" hidden><label><span data-t="date"></span><input type="date" id="inD"></label><label><span data-t="time"></span><input type="time" id="inT"></label></div></div>
+    <button class="act gold" id="save"></button>
+    <button class="act line" id="fix" data-t="fix"></button>
+  </div>
+</section>
+
+<section class="screen" id="history">
+  <header><button class="back" data-back></button><h1 data-t="hist"></h1></header>
+  <div class="body"><div class="month" data-month></div><div class="card center avg" id="avg"></div><p class="center muted" id="tapHint" data-t="tap"></p><div id="list" style="display:grid;gap:10px"></div></div>
+</section>
+
+<section class="screen" id="detail">
+  <header><button class="back" data-back></button><h1 data-t="one"></h1></header>
+  <div class="body"><div class="card center last" id="det"></div>
+    <button class="act gold" id="edit" data-t="edit"></button><button class="act red" id="del" data-t="del"></button></div>
+</section>
+
+<section class="screen" id="send">
+  <header><button class="back" data-back></button><h1 data-t="send"></h1></header>
+  <div class="body"><p class="center" data-t="pick" style="font-weight:700"></p><div class="month" data-month></div>
+    <div class="card center" id="sendInfo"></div>
+    <button class="act blue" id="doSend" data-t="doSend" style="min-height:84px"></button>
+    <p class="center muted" data-t="sendHelp"></p>
+    <div class="card" id="backup" hidden style="margin-top:14px"><b data-t="bk"></b><p class="muted" data-t="bkS" style="font-size:.9rem;margin:4px 0 12px"></p>
+      <button class="act line" id="bkSave" data-t="bkSave" style="font-size:1.05rem;margin-bottom:10px"></button><button class="act line" id="bkLoad" data-t="bkLoad" style="font-size:1.05rem"></button>
+      <input type="file" id="bkFile" accept=".txt,text/plain" hidden></div>
+  </div>
+</section>
+
+<div class="ask-bg" id="dlg"><div class="card center"><p style="font-size:1.25rem;font-weight:700" data-t="delQ"></p><button class="act red" id="delYes" data-t="delYes"></button><button class="act line" id="delNo" data-t="delNo"></button></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = window.CFG, A = window.Android, $ = function (i) { return document.getElementById(i); };
+  var all = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+
+  var T = {
+    fr: {
+      sub: "Mes mesures", other: "العربية", back: "Retour",
+      add: "Ajouter une mesure", addS: "Noter ma tension maintenant", hist: "Voir mes mesures", histS: "Le détail, mois par mois",
+      send: "Envoyer mes mesures", sendS: "Au médecin ou à la famille",
+      lastT: "Dernière mesure", none: "Aucune mesure pour l'instant", noneS: "Touchez le bouton doré pour commencer.",
+      today: "Aujourd'hui", yest: "Hier", at: "à",
+      ok: "Tension normale", high: "Tension élevée", low: "Tension basse", sok: "Normale", shigh: "Élevée", slow: "Basse",
+      nok: ["normale", "normales"], nhigh: ["élevée", "élevées"], nlow: ["basse", "basses"],
+      big: "Grand chiffre", small: "Petit chiffre", pulse: "Pouls", sys: "systolique", dia: "diastolique", opt: "facultatif",
+      askS: "Tapez le GRAND chiffre", hS: "Le premier chiffre, en haut de l'appareil", askDi: "Tapez le PETIT chiffre", hDi: "Le deuxième chiffre, au milieu de l'appareil",
+      askPu: "Tapez le POULS", hPu: "Le chiffre à côté du cœur. Vous pouvez aussi passer.",
+      next: "Suivant", skip: "Passer", del1: "Effacer", newT: "Nouvelle mesure", editT: "Corriger la mesure",
+      check: "Vérifiez", when: "Date et heure", change: "Changer", date: "Date", time: "Heure", save: "Enregistrer", saveAny: "Enregistrer quand même", fix: "Corriger les chiffres",
+      saved: "Mesure enregistrée", deleted: "Mesure supprimée", saveErr: "La mesure n'a pas pu être enregistrée",
+      wInv: "Le petit chiffre est plus élevé que le grand. Sont-ils inversés ?", wS: "Le grand chiffre est inhabituel. Est-il juste ?", wDi: "Le petit chiffre est inhabituel. Est-il juste ?", wPu: "Le pouls est inhabituel. Est-il juste ?", wFut: "Cette date est dans le futur. Est-elle juste ?",
+      prev: "Mois précédent", nxt: "Mois suivant", avg: "Moyenne du mois", emptyM: "Aucune mesure ce mois-ci", tap: "Touchez une mesure pour la corriger ou la supprimer.",
+      one: "Ma mesure", edit: "Corriger", del: "Supprimer", delQ: "Supprimer cette mesure ?", delYes: "Oui, supprimer", delNo: "Non, la garder",
+      pick: "Choisissez le mois à envoyer", doSend: "Envoyer le rapport", sendHelp: "Ensuite, choisissez WhatsApp puis la personne.", cnt: ["mesure", "mesures"],
+      prep: "Préparation du rapport…", pdfErr: "Le rapport n'a pas pu être créé", dl: "Rapport téléchargé",
+      bk: "Copie de sécurité", bkS: "Pour ne rien perdre si vous changez de téléphone.", bkSave: "Faire une copie", bkLoad: "Remettre une copie", bkOk: "Copie remise", bkBad: "Ce fichier n'est pas une copie de l'application",
+      insTitle: "Mettre l'application sur l'écran d'accueil", ins1: "En bas ou en haut de Safari, touchez Partager (parfois rangé derrière •••) :", ins2: "Choisissez « Sur l'écran d'accueil ».", ins3: "Touchez « Ajouter ».", ins4: "Fermez Safari et ouvrez l'application avec le cœur bleu.", insNote: "Utilisez toujours l'icône : c'est là que vos mesures sont gardées.",
+      rT: "Relevé de tension artérielle", rName: "Nom", rEd: "Édité le", rN: "Nombre de mesures", rAvg: "Moyenne", rMax: "La plus haute", rMin: "La plus basse", rPu: "Pouls moyen", rH: ["Date", "Heure", "Grand", "Petit", "Pouls", "État"],
+      rF: "Valeurs en mmHg. Repères à domicile : normale de 90/60 à 134/84, élevée à partir de 135/85.", page: "Page",
+      months: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
+      days: ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]
+    },
+    ar: {
+      sub: CFG.subAr || "قياساتي", other: "Français", back: "رجوع",
+      add: "إضافة قياس", addS: "تسجيل ضغط الدم الآن", hist: "عرض قياساتي", histS: "جميع القياسات شهرًا بشهر",
+      send: "إرسال قياساتي", sendS: "إلى الطبيب أو إلى العائلة",
+      lastT: "آخر قياس", none: "لا يوجد أي قياس بعد", noneS: "الزر الذهبي يبدأ أول قياس.",
+      today: "اليوم", yest: "أمس", at: "على الساعة",
+      ok: "الضغط عادي", high: "الضغط مرتفع", low: "الضغط منخفض", sok: "عادي", shigh: "مرتفع", slow: "منخفض",
+      big: "الرقم الكبير", small: "الرقم الصغير", pulse: "النبض", sys: "الانقباضي", dia: "الانبساطي", opt: "اختياري",
+      askS: "كتابة الرقم الكبير", hS: "الرقم الأول، في أعلى شاشة الجهاز", askDi: "كتابة الرقم الصغير", hDi: "الرقم الثاني، في وسط شاشة الجهاز",
+      askPu: "كتابة النبض", hPu: "الرقم الموجود بجانب القلب. يمكن تجاوزه.",
+      next: "التالي", skip: "تجاوز", del1: "مسح", newT: "قياس جديد", editT: "تصحيح القياس",
+      check: "التأكد من الأرقام", when: "التاريخ والساعة", change: "تغيير", date: "التاريخ", time: "الساعة", save: "حفظ", saveAny: "حفظ رغم ذلك", fix: "تصحيح الأرقام",
+      saved: "تم حفظ القياس", deleted: "تم حذف القياس", saveErr: "تعذر حفظ القياس",
+      wInv: "الرقم الصغير أعلى من الرقم الكبير. هل تم عكسهما؟", wS: "الرقم الكبير غير معتاد. هل هو صحيح؟", wDi: "الرقم الصغير غير معتاد. هل هو صحيح؟", wPu: "النبض غير معتاد. هل هو صحيح؟", wFut: "هذا التاريخ في المستقبل. هل هو صحيح؟",
+      prev: "الشهر السابق", nxt: "الشهر التالي", avg: "معدل الشهر", emptyM: "لا توجد قياسات هذا الشهر", tap: "لتصحيح قياس أو حذفه، يكفي الضغط عليه.",
+      one: "القياس", edit: "تصحيح", del: "حذف", delQ: "هل تريد حذف هذا القياس؟", delYes: "نعم، حذف", delNo: "لا، الاحتفاظ به",
+      pick: "اختيار الشهر المراد إرساله", doSend: "إرسال التقرير", sendHelp: "بعد ذلك، يتم اختيار واتساب ثم الشخص.",
+      prep: "جارٍ تحضير التقرير…", pdfErr: "تعذر إنشاء التقرير", dl: "تم تنزيل التقرير",
+      bk: "نسخة احتياطية", bkS: "حتى لا تضيع القياسات عند تغيير الهاتف.", bkSave: "إنشاء نسخة", bkLoad: "استرجاع نسخة", bkOk: "تم استرجاع النسخة", bkBad: "هذا الملف ليس نسخة من التطبيق",
+      insTitle: "إضافة التطبيق إلى الشاشة الرئيسية", ins1: "في أسفل أو أعلى سفاري، زر المشاركة (قد يكون داخل •••):", ins2: "اختيار «إضافة إلى الشاشة الرئيسية».", ins3: "الضغط على «إضافة».", ins4: "إغلاق سفاري وفتح التطبيق من أيقونة القلب الأزرق.", insNote: "يجب فتح التطبيق دائمًا من الأيقونة، ففيها تُحفظ القياسات.",
+      rT: "سجل قياسات ضغط الدم", rName: "الاسم", rEd: "تاريخ التقرير", rN: "عدد القياسات", rAvg: "المعدل", rMax: "أعلى قياس", rMin: "أدنى قياس", rPu: "معدل النبض", rH: ["التاريخ", "الساعة", "الكبير", "الصغير", "النبض", "الحالة"],
+      rF: "القيم بوحدة ملم زئبق. المرجع في المنزل: عادي من 90/60 إلى 134/84، ومرتفع ابتداءً من 135/85.", page: "صفحة",
+      months: ["يناير", "فبراير", "مارس", "أبريل", "ماي", "يونيو", "يوليوز", "غشت", "شتنبر", "أكتوبر", "نونبر", "دجنبر"],
+      days: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+    }
+  };
+
+  // ---------- Stockage (même format qu'avant : les anciennes mesures restent lisibles) ----------
+  var KEY = CFG.key || "mesures_tension", LKEY = KEY + "_langue";
+  function load() {
+    var raw = null;
+    try { if (A) raw = A.getData(); } catch (e) {}
+    if (!raw || raw === "[]") { try { raw = localStorage.getItem(KEY) || raw; } catch (e) {} }
+    try { var a = JSON.parse(raw || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function store(list) {
+    var s = JSON.stringify(list), ok = false;
+    try { if (A) { A.setData(s); ok = true; } } catch (e) {}
+    try { localStorage.setItem(KEY, s); ok = true; } catch (e) {}
+    if (ok) data = list;
+    return ok;
+  }
+  var data = load(), lang = null, cur = null, now = new Date(), Y = now.getFullYear(), M = now.getMonth();
+  try { lang = localStorage.getItem(LKEY); } catch (e) {}
+  if (lang !== "fr" && lang !== "ar") lang = null;
+  var t = function (k) { return T[lang || "fr"][k]; };
+
+  // Repères pour l'automesure : élevée si ≥ 135 ou ≥ 85 ; basse si < 90 ou < 60
+  function stat(s, d) { return s >= 135 || d >= 85 ? "high" : s < 90 || d < 60 ? "low" : "ok"; }
+  var SYM = { ok: "✓", high: "▲", low: "▼" };
+  var bp = function (s, d) { return '<span class="num v">' + s + "<i>/</i>" + d + "</span>"; };
+  var iso = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  function day(d) {
+    var y = new Date(); if (d === iso(y)) return t("today");
+    y.setDate(y.getDate() - 1); return d === iso(y) ? t("yest") : longDay(d);
+  }
+  function longDay(d) { var p = d.split("-"), m = t("months")[p[1] - 1]; return t("days")[new Date(+p[0], p[1] - 1, +p[2]).getDay()] + " " + (+p[2]) + (lang === "fr" && +p[2] === 1 ? "er " : " ") + (lang === "fr" ? m.toLowerCase() : m); }
+  var num = function (x) { return '<span class="num">' + x + "</span>"; };
+  var hour = function (x) { return num(lang === "fr" ? x.replace(":", "h") : x); };
+  function month() {
+    var pre = Y + "-" + pad(M + 1) + "-";
+    return data.filter(function (x) { return x.d.indexOf(pre) === 0; }).sort(newest);
+  }
+  function newest(a, b) { return a.d + a.t < b.d + b.t ? 1 : -1; }
+  function stats(l) {
+    var r = { n: l.length, c: { ok: 0, high: 0, low: 0 }, max: l[0], min: l[0] }, s = 0, d = 0, p = 0, np = 0;
+    l.forEach(function (x) { s += x.s; d += x.di; if (x.pu > 0) { p += x.pu; np++; } r.c[stat(x.s, x.di)]++; if (x.s > r.max.s) r.max = x; if (x.s < r.min.s) r.min = x; });
+    r.s = Math.round(s / r.n); r.d = Math.round(d / r.n); r.p = np ? Math.round(p / np) : 0; r.st = stat(r.s, r.d); return r;
+  }
+  function count(k, n) { return lang === "fr" ? n + " " + T.fr["n" + k][n > 1 ? 1 : 0] : t("s" + k) + ": " + num(n); }
+  function total(n) { return lang === "fr" ? n + " " + T.fr.cnt[n > 1 ? 1 : 0] : t("rN") + ": " + num(n); }
+
+  // ---------- Navigation ----------
+  var BACK = { entry: "home", confirm: "entry", history: "home", detail: "history", send: "home" };
+  function go(s) {
+    cur = s; all(".screen").forEach(function (e) { e.classList.toggle("on", e.id === s); });
+    window.scrollTo(0, 0); draw();
+  }
+  function back() {
+    if ($("dlg").classList.contains("on")) { $("dlg").classList.remove("on"); return true; }
+    if (cur === "entry") {
+      if (F.f !== "s") { F.f = F.f === "pu" ? "di" : "s"; F.fresh = true; draw(); return true; }
+      go(F.id ? "detail" : "home"); return true;
+    }
+    if (!BACK[cur]) return false;
+    go(BACK[cur]); return true;
+  }
+  window.handleBack = back;
+
+  function setLang(l) {
+    lang = l; try { localStorage.setItem(LKEY, l); } catch (e) {}
+    var r = document.documentElement; r.lang = l; r.dir = l === "ar" ? "rtl" : "ltr";
+    all("[data-t]").forEach(function (e) { e.textContent = t(e.getAttribute("data-t")); });
+    all("[data-switch]").forEach(function (e) { e.textContent = t("other"); e.lang = l === "ar" ? "fr" : "ar"; });
+    all("[data-back]").forEach(function (e) { e.innerHTML = '<svg class="flip" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + t("back"); });
+    all("[data-month]").forEach(function (e) {
+      e.innerHTML = '<h2></h2><button data-m="-1">' + '<span aria-hidden="true">' + (l === "ar" ? "→" : "←") + "</span>" + t("prev") + '</button><button data-m="1">' + t("nxt") + '<span aria-hidden="true">' + (l === "ar" ? "←" : "→") + "</span></button>";
+    });
+    $("keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "x"].map(function (k) { return k === "" ? "<span></span>" : '<button class="key' + (k === "x" ? " del" : "") + '" data-k="' + k + '">' + (k === "x" ? t("del1") : k) + "</button>"; }).join("");
+  }
+
+  // ---------- Affichage ----------
+  function draw() {
+    if (!lang) return;
+    if (cur === "home") {
+      var x = data.slice().sort(newest)[0];
+      $("last").innerHTML = x ? '<p class="muted">' + t("lastT") + "</p>" + full(x) : '<p style="font-weight:700">' + t("none") + '</p><p class="muted">' + t("noneS") + "</p>";
+    }
+    if (cur === "entry") drawEntry();
+    if (cur === "confirm") drawConfirm();
+    if (cur === "history" || cur === "send") {
+      var l = month(), st = l.length ? stats(l) : null, isNow = Y === now.getFullYear() && M === now.getMonth();
+      all("[data-month]").forEach(function (e) { e.querySelector("h2").innerHTML = t("months")[M] + " " + num(Y); e.querySelector('[data-m="1"]').disabled = isNow; });
+      var sum = st ? '<p class="muted">' + t("avg") + '</p><div class="st-' + st.st + '">' + bp(st.s, st.d) + '</div><span class="pill bg-' + st.st + '">' + SYM[st.st] + " " + t(st.st) + "</span>" + (st.p ? "<p>♥ " + t("pulse") + " " + num(st.p) + "</p>" : "") +
+        '<div class="counts">' + ["ok", "high", "low"].map(function (k) { return st.c[k] ? '<span class="pill bg-' + k + '">' + count(k, st.c[k]) + "</span>" : ""; }).join("") + "</div>" : '<p style="font-weight:700">' + t("emptyM") + "</p>";
+      if (cur === "history") {
+        $("avg").innerHTML = sum; $("tapHint").hidden = !st;
+        $("list").innerHTML = l.map(function (x) { var s = stat(x.s, x.di);
+          return '<button class="item ' + s + '" data-id="' + String(x.id).replace(/[^\w-]/g, "") + '"><span class="d">' + day(x.d) + '</span><span class="st-' + s + '" style="text-align:end">' + bp(+x.s, +x.di) + '</span><span class="h">' + hour(x.t) + (x.pu > 0 ? " · ♥ " + num(+x.pu) : "") + '</span><span class="s st-' + s + '">' + SYM[s] + " " + t("s" + s) + "</span></button>"; }).join("");
+      } else {
+        $("sendInfo").innerHTML = '<p style="font-weight:700;font-size:1.2rem">' + (st ? total(st.n) : t("emptyM")) + "</p>";
+        $("doSend").disabled = !st;
+      }
+    }
+    if (cur === "detail") { var e = find(sel); if (e) $("det").innerHTML = full(e); else go("history"); }
+  }
+  function full(x) {
+    var s = stat(x.s, x.di);
+    return "<p style='font-weight:700'>" + day(x.d) + " " + t("at") + " " + hour(x.t) + '</p><div class="st-' + s + '">' + bp(+x.s, +x.di) + '</div><span class="pill bg-' + s + '">' + SYM[s] + " " + t(s) + "</span>" + (x.pu > 0 ? '<p style="margin-top:6px">♥ ' + t("pulse") + " " + num(+x.pu) + "</p>" : "");
+  }
+  var sel = null;
+  function find(id) { return data.filter(function (x) { return String(x.id) === String(id); })[0]; }
+
+  // ---------- Saisie ----------
+  var F = {};
+  function startEntry(e) {
+    var n = new Date();
+    F = e ? { id: e.id, s: "" + e.s, di: "" + e.di, pu: e.pu > 0 ? "" + e.pu : "", d: e.d, t: e.t } : { id: null, s: "", di: "", pu: "", d: iso(n), t: pad(n.getHours()) + ":" + pad(n.getMinutes()) };
+    F.f = "s"; F.fresh = true; $("dt").hidden = true; go("entry");
+  }
+  function drawEntry() {
+    var k = F.f, C = { s: "S", di: "Di", pu: "Pu" }[k];
+    $("entryTitle").textContent = t(F.id ? "editT" : "newT");
+    $("askT").textContent = t("ask" + C); $("askS").textContent = t("h" + C);
+    all("#lcd button").forEach(function (b) { var f = b.getAttribute("data-f"); b.classList.toggle("on", f === k); b.querySelector(".num").textContent = F[f] || (f === k ? "_" : "--"); });
+    $("next").textContent = k === "pu" && !F.pu ? t("skip") : t("next");
+    $("next").disabled = k !== "pu" && !(+F[k] > 0);
+  }
+  function key(k) {
+    var v = F.fresh ? "" : F[F.f];
+    if (k === "x") v = F.fresh ? "" : v.slice(0, -1); else if (v.length < 3) v = (v + k).replace(/^0+/, "");
+    F[F.f] = v; F.fresh = false; drawEntry();
+  }
+  function next() {
+    if (F.f === "s") F.f = "di"; else if (F.f === "di") F.f = "pu"; else {
+      if (!(+F.s > 0)) F.f = "s"; else if (!(+F.di > 0)) F.f = "di"; else return go("confirm");
+    }
+    F.fresh = true; drawEntry();
+  }
+  function vals() {
+    var s = +F.s, d = +F.di;
+    if (s >= 5 && s <= 30 && d >= 3 && d <= 20) { s *= 10; d *= 10; } // « 13/8 » veut dire 130/80
+    return { s: s, di: d, pu: +F.pu || 0 };
+  }
+  function drawConfirm() {
+    var v = vals(), s = stat(v.s, v.di), w = "";
+    if (v.di >= v.s) w = "wInv"; else if (v.s < 60 || v.s > 280) w = "wS"; else if (v.di < 30 || v.di > 180) w = "wDi"; else if (v.pu && (v.pu < 30 || v.pu > 220)) w = "wPu"; else if (F.d > iso(new Date())) w = "wFut";
+    $("recap").innerHTML = [["big", v.s], ["small", v.di], ["pulse", v.pu || "--"]].map(function (r) { return "<div><b>" + t(r[0]) + "</b>" + num(r[1]) + "</div>"; }).join("");
+    $("verdict").className = "pill bg-" + s; $("verdict").textContent = SYM[s] + " " + t(s); $("verdict").parentNode.hidden = !!w && w !== "wPu" && w !== "wFut";
+    $("warn").hidden = !w; $("warn").textContent = w ? t(w) : "";
+    $("whenT").innerHTML = day(F.d) + " " + t("at") + " " + hour(F.t);
+    $("chg").hidden = !$("dt").hidden; $("inD").value = F.d; $("inT").value = F.t;
+    $("save").textContent = t(w ? "saveAny" : "save");
+  }
+  function save() {
+    var v = vals(), e = { id: F.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d: F.d, t: F.t, s: v.s, di: v.di };
+    if (v.pu) e.pu = v.pu;
+    var l = data.filter(function (x) { return x.id !== F.id; }); l.push(e);
+    if (!store(l)) return toast(t("saveErr"));
+    Y = +F.d.slice(0, 4); M = +F.d.slice(5, 7) - 1;
+    go(F.id ? "history" : "home"); toast("✓ " + t("saved"));
+  }
+  var tt;
+  function toast(m) { $("toast").textContent = m; $("toast").classList.add("show"); clearTimeout(tt); tt = setTimeout(function () { $("toast").classList.remove("show"); }, 2600); }
+
+  // ---------- Rapport PDF : pages dessinées puis assemblées, identique sur Android et iPhone ----------
+  var RF = 'Roboto, -apple-system, "Segoe UI", system-ui, sans-serif';
+  function pages(l) {
+    var W = 595, H = 842, K = 2.2, R = lang === "ar", st = stats(l), out = [], c, cv, y, n = 0;
+    var COL = { ok: "#17784C", high: "#B0354A", low: "#6B3FAB" }, BG = { ok: "#E1F2E9", high: "#F8E3E6", low: "#EEE6FA" };
+    // x est compté depuis le début de la ligne (gauche en français, droite en arabe)
+    function tx(s, x, yy, size, col, bold, al, ltr) {
+      c.font = (bold ? "700 " : "400 ") + size + "px " + (bold === 2 ? '"Ruqaa"' : RF); c.fillStyle = col; c.direction = ltr || !R ? "ltr" : "rtl";
+      c.textAlign = al === "c" ? "center" : (al === "e") !== R ? "right" : "left"; c.fillText(s, R ? W - x : x, yy);
+    }
+    function box(x, yy, w, h, col) { c.fillStyle = col; c.fillRect(R ? W - x - w : x, yy, w, h); }
+    function page() {
+      if (cv) out.push(cv.toDataURL("image/jpeg", .9)); n++;
+      cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K); c = cv.getContext("2d"); c.scale(K, K);
+      c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); box(40, 806, 515, 1, "#C9982E"); tx(t("rF"), 40, 821, 8.5, "#545B7C"); tx(t("page") + " " + n, 555, 821, 8.5, "#545B7C", 0, "e");
+    }
+    var cx = [50, 212, 300, 365, 430, 500], sh = function (d) { return d.split("-").reverse().join("/"); };
+    function head() { box(40, y, 515, 26, "#1E2F6B"); t("rH").forEach(function (h, i) { tx(h, cx[i], y + 17.5, 11, "#fff", 1, i < 2 ? "s" : "c"); }); y += 26; }
+    page();
+    var g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "#141F4D"); g.addColorStop(1, "#2A3F8F"); c.fillStyle = g; c.fillRect(0, 0, W, 92); c.fillStyle = "#C9982E"; c.fillRect(0, 92, W, 3);
+    tx(t("rT"), 40, 42, 20, "#fff", 1); tx(t("months")[M] + " " + Y, 40, 70, 15, "#F1D27F", 1); tx("نبض", 555, 48, 30, "#F1D27F", 2, "e"); tx(t("rEd") + " " + sh(iso(new Date())), 555, 74, 9.5, "#D8DCEF", 0, "e");
+    tx(t("rName") + " : " + ((R ? CFG.nameAr : CFG.nameFr) || "................................................"), 40, 121, 13, "#18214A", 1);
+    [["rN", st.n, null, ""], ["rAvg", st.s + " / " + st.d, st.st, st.p ? t("rPu") + " : " + st.p : ""], ["rMax", st.max.s + " / " + st.max.di, stat(st.max.s, st.max.di), sh(st.max.d)], ["rMin", st.min.s + " / " + st.min.di, stat(st.min.s, st.min.di), sh(st.min.d)]].forEach(function (b, i) {
+      var x = 40 + i * 131.25; box(x, 136, 121, 66, b[2] ? BG[b[2]] : "#F6F1E2"); tx(t(b[0]), x + 10, 153, 9.5, "#545B7C"); tx("" + b[1], x + 10, 177, 17, b[2] ? COL[b[2]] : "#18214A", 1, "s", 1); tx(b[3], x + 10, 193, 9, "#545B7C", 0, "s", /^\d/.test(b[3]));
+    });
+    ["ok", "high", "low"].forEach(function (k, i) { tx(SYM[k] + " " + t("s" + k) + " : " + st.c[k], 40 + i * 110, 226, 11, COL[k], 1); });
+    y = 240; head();
+    l.slice().reverse().forEach(function (x, i) {
+      if (y + 22 > 796) { page(); y = 40; head(); }
+      var s = stat(x.s, x.di); if (i % 2) box(40, y, 515, 22, "#FBF7EC"); box(40, y + 2, 3, 18, COL[s]);
+      tx(longDay(x.d), cx[0], y + 15, 10.5, "#18214A"); tx(lang === "fr" ? x.t.replace(":", "h") : x.t, cx[1], y + 15, 10.5, "#18214A", 0, "s", 1);
+      tx("" + x.s, cx[2], y + 15, 12, COL[s], 1, "c"); tx("" + x.di, cx[3], y + 15, 12, COL[s], 1, "c"); tx(x.pu > 0 ? "" + x.pu : "—", cx[4], y + 15, 11, "#18214A", 0, "c");
+      box(cx[5] - 36, y + 3, 72, 16, BG[s]); tx(SYM[s] + " " + t("s" + s), cx[5], y + 15, 10, COL[s], 1, "c"); y += 22;
+    });
+    out.push(cv.toDataURL("image/jpeg", .9)); return { img: out, w: cv.width, h: cv.height };
+  }
+  function pdf(pg) { // renvoie le PDF sous forme de chaîne binaire
+    var o = "%PDF-1.4\n", pos = [], N = pg.img.length;
+    function obj(s) { pos.push(o.length); o += pos.length + " 0 obj\n" + s + "\nendobj\n"; }
+    obj("<</Type/Catalog/Pages 2 0 R>>");
+    obj("<</Type/Pages/Count " + N + "/Kids[" + pg.img.map(function (_, i) { return 3 + i * 3 + " 0 R"; }).join(" ") + "]>>");
+    pg.img.forEach(function (u, i) {
+      var b = atob(u.split(",")[1]), k = 3 + i * 3, s = "q 595 0 0 842 0 0 cm /I Do Q";
+      obj("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents " + (k + 1) + " 0 R/Resources<</XObject<</I " + (k + 2) + " 0 R>>>>>>");
+      obj("<</Length " + s.length + ">>\nstream\n" + s + "\nendstream");
+      obj("<</Type/XObject/Subtype/Image/Width " + pg.w + "/Height " + pg.h + "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + b.length + ">>\nstream\n" + b + "\nendstream");
+    });
+    var x = o.length; o += "xref\n0 " + (pos.length + 1) + "\n0000000000 65535 f \n" + pos.map(function (p) { return ("0000000000" + p).slice(-10) + " 00000 n \n"; }).join("");
+    return o + "trailer\n<</Size " + (pos.length + 1) + "/Root 1 0 R>>\nstartxref\n" + x + "\n%%EOF";
+  }
+  function deliver(name, type, bin, done) {
+    var u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var f = new File([u], name, { type: type });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(function (e) { if (e && e.name !== "AbortError") dl(f); });
+    dl(f);
+    function dl(f) { var a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); toast(done); }
+  }
+  function sendPdf() {
+    var l = month(); if (!l.length) return;
+    try {
+      var name = "Tension_" + (CFG.file ? CFG.file + "_" : "") + Y + "-" + pad(M + 1) + ".pdf", b = pdf(pages(l));
+      if (A) { if (!A.sharePdfData(name, btoa(b), t("doSend"))) toast(t("pdfErr")); } else deliver(name, "application/pdf", b, t("dl"));
+    } catch (e) { console.error(e); toast(t("pdfErr")); }
+  }
+
+  // ---------- Copie de sécurité (version iPhone) ----------
+  function valid(x) { return x && /^\d{4}-\d\d-\d\d$/.test(x.d) && /^\d\d:\d\d$/.test(x.t) && x.s > 0 && x.di > 0 && x.id; }
+  function restore(txt) {
+    try {
+      var o = JSON.parse(txt); if (o.app !== "nabd" || !Array.isArray(o.mesures)) throw 0;
+      var ids = {}, l = data.slice(); l.forEach(function (x) { ids[x.id] = 1; });
+      o.mesures.filter(valid).forEach(function (x) { if (!ids[x.id]) { var e = { id: String(x.id), d: x.d, t: x.t, s: +x.s, di: +x.di }; if (x.pu > 0) e.pu = +x.pu; l.push(e); } });
+      if (!store(l)) throw 0; draw(); toast("✓ " + t("bkOk"));
+    } catch (e) { toast(t("bkBad")); }
+  }
+
+  // ---------- Événements ----------
+  document.addEventListener("click", function (ev) {
+    var e = ev.target.closest("button"); if (!e) return;
+    var g = function (a) { return e.getAttribute(a); };
+    if (g("data-lang")) { setLang(g("data-lang")); go(start()); }
+    else if (e.hasAttribute("data-switch")) { setLang(lang === "ar" ? "fr" : "ar"); draw(); }
+    else if (e.hasAttribute("data-back")) back();
+    else if (g("data-k")) key(g("data-k"));
+    else if (g("data-f")) { F.f = g("data-f"); F.fresh = true; drawEntry(); }
+    else if (g("data-m")) { var d = new Date(Y, M + +g("data-m"), 1); Y = d.getFullYear(); M = d.getMonth(); draw(); }
+    else if (g("data-id")) { sel = g("data-id"); go("detail"); }
+  });
+  function thisMonth() { now = new Date(); Y = now.getFullYear(); M = now.getMonth(); }
+  var on = function (i, f) { $(i).addEventListener("click", f); };
+  on("goAdd", function () { startEntry(null); }); on("goHist", function () { thisMonth(); go("history"); }); on("goSend", function () { thisMonth(); go("send"); });
+  on("next", next); on("save", save); on("fix", function () { F.f = "s"; F.fresh = true; go("entry"); });
+  on("chg", function () { $("dt").hidden = false; drawConfirm(); });
+  $("inD").addEventListener("change", function () { if (this.value) F.d = this.value; drawConfirm(); });
+  $("inT").addEventListener("change", function () { if (this.value) F.t = this.value.slice(0, 5); drawConfirm(); });
+  on("edit", function () { startEntry(find(sel)); }); on("del", function () { $("dlg").classList.add("on"); }); on("delNo", back);
+  on("delYes", function () { $("dlg").classList.remove("on"); if (!store(data.filter(function (x) { return String(x.id) !== String(sel); }))) return toast(t("saveErr")); go("history"); toast(t("deleted")); });
+  on("doSend", function () { if (A) { toast(t("prep")); setTimeout(sendPdf, 60); } else sendPdf(); }); // iPhone : partage dans le geste même
+  on("bkSave", function () { deliver("Nabd_copie_" + iso(new Date()) + ".txt", "text/plain", JSON.stringify({ app: "nabd", mesures: data }), t("dl")); });
+  on("bkLoad", function () { $("bkFile").click(); });
+  $("bkFile").addEventListener("change", function () { var f = this.files[0], r = new FileReader(); this.value = ""; if (f) { r.onload = function () { restore(r.result); }; r.readAsText(f); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { now = new Date(); draw(); } });
+
+  // ---------- Démarrage ----------
+  function start() {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), alone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    return !A && ios && !alone ? "install" : "home";
+  }
+  $("backup").hidden = !!A;
+  if (document.fonts && document.fonts.load) document.fonts.load('700 30px "Ruqaa"', "نبض");
+  if (!A && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  if (!A && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+  if (lang) { setLang(lang); go(start()); } else go("lang");
+})();
+</script>
+</body>
+</html>
