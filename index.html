@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#141F4D">
 <script>
-  window.CFG = {"key": "mesures_hamid", "nameAr": "حميد", "nameFr": "Hamid", "file": "Hamid"};
+  window.CFG = {"key": "mesures_hamid", "n": "Qk9VVEFIQVIgQWJkZWxoYW1pZA=="};
   (function () {
     var q = location.search, dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
     var on = q.indexOf("theme=dark") >= 0 || (q.indexOf("theme=light") < 0 && dark && dark.matches);
@@ -93,8 +93,6 @@
   /* Saisie : l'écran du tensiomètre */
   #entry { height: 100%; min-height: 0; }
   #entry .body { gap: 10px; padding-top: 10px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 0; }
-  .ask { font-size: 1.3rem; font-weight: 800; line-height: 1.2; text-align: center; }
-  .ask small { display: block; font-size: .85rem; font-weight: 500; color: var(--muted); margin-top: 3px; min-height: 2.4em; }
   .lcd { flex: none; background: #DDE5DC; color: #141F4D; border: 6px solid #2A3F8F; border-radius: 18px; overflow: hidden; }
   .lcd button { width: 100%; background: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 14px; min-height: 56px; text-align: start; border-top: 1px solid #B9C5BA; }
   .lcd button:first-child { border-top: 0; }
@@ -102,22 +100,19 @@
   .lcd b { font-size: 1.05rem; } .lcd small { display: block; font-size: .72rem; color: #46507A; }
   .lcd .on small { color: #4D3B0C; }
   .lcd .num { font-size: 2.2rem; font-weight: 800; line-height: 1; min-width: 2.2em; text-align: end; }
-  .keys { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(40px, 1fr); gap: 8px; direction: ltr; max-height: 330px; }
+  .keys { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(38px, 1fr); gap: 8px; direction: ltr; max-height: 330px; }
   .key { background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: 1.75rem; font-weight: 700; display: grid; place-items: center; box-shadow: 0 2px 0 var(--line); }
+  .key.nx { background: var(--royal-soft); font-size: 1rem; }
   .key.del { background: var(--high-bg); color: var(--high); font-size: 1rem; }
 
-  .recap { display: grid; gap: 4px; }
-  .recap div { display: flex; justify-content: space-between; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--line); }
-  .recap div:last-child { border: 0; }
-  .recap .num { font-size: 2rem; font-weight: 800; }
-  .when { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .when b { display: block; }
-  .chip { min-height: 48px; padding: 0 18px; border-radius: 24px; background: var(--royal-soft); color: var(--ink); font-weight: 700; border: 2px solid var(--line); white-space: nowrap; }
-  .dt { display: grid; gap: 12px; margin-top: 12px; }
-  .dt label { font-weight: 700; }
-  .dt input { display: block; width: 100%; min-height: 58px; margin-top: 4px; padding: 10px 14px; font: inherit; font-size: 1.2rem; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 14px; -webkit-appearance: none; appearance: none; color-scheme: light; text-align: start; }
+  .dt { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+  .dt label { font-weight: 700; font-size: .9rem; min-width: 0; }
+  .dt input { display: block; width: 100%; min-width: 0; height: 50px; margin-top: 2px; padding: 0 8px; font: inherit; font-size: 1.1rem; font-weight: 700; color: var(--ink); background: var(--card); border: 2px solid var(--gold); border-radius: 14px; -webkit-appearance: none; appearance: none; color-scheme: light; text-align: center; }
+  .dt input::-webkit-date-and-time-value { text-align: center; margin: 0; }
   html.dark .dt input { color-scheme: dark; }
-  .warn { background: var(--high-bg); color: var(--high); border: 2px solid var(--high); border-radius: 16px; padding: 12px 14px; font-weight: 700; }
+  .dt input::-webkit-calendar-picker-indicator { opacity: 0; width: 0; margin: 0; padding: 0; }
+  #entry.odd .dt { display: none; } /* l'alerte prend la place de la date : le bouton reste visible */
+  .warn { background: var(--high-bg); color: var(--high); border: 2px solid var(--high); border-radius: 16px; padding: 8px 12px; font-weight: 700; font-size: .95rem; line-height: 1.25; text-align: center; }
   [hidden] { display: none !important; }
 
   .month { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -143,7 +138,7 @@
   .ask-bg { position: fixed; inset: 0; z-index: 8; background: rgba(5, 8, 25, .65); display: none; place-items: center; padding: 20px; }
   .ask-bg.on { display: grid; }
   .ask-bg .card { width: 100%; max-width: 420px; display: grid; gap: 14px; }
-  @media (max-height: 700px) { .ask small { min-height: 0; } .ask { font-size: 1.15rem; } .lcd button { min-height: 48px; } .lcd .num { font-size: 1.8rem; } #entry header { padding-bottom: 6px; padding-top: calc(6px + env(safe-area-inset-top)); } }
+  @media (max-height: 700px) { .lcd button { min-height: 48px; } .lcd .num { font-size: 1.8rem; } #entry header { padding-bottom: 6px; padding-top: calc(6px + env(safe-area-inset-top)); } }
 </style>
 </head>
 <body>
@@ -181,27 +176,15 @@
 <section class="screen" id="entry">
   <header><button class="back" data-back></button><h1 id="entryTitle"></h1></header>
   <div class="body">
-    <div class="ask"><span id="askT"></span><small id="askS"></small></div>
+    <div class="dt"><label><span data-t="date"></span><input type="date" id="inD"></label><label><span data-t="time"></span><input type="time" id="inT"></label></div>
     <div class="lcd" id="lcd">
       <button data-f="s"><span><b data-t="big"></b><small>SYS · <span data-t="sys"></span></small></span><span class="num"></span></button>
       <button data-f="di"><span><b data-t="small"></b><small>DIA · <span data-t="dia"></span></small></span><span class="num"></span></button>
       <button data-f="pu"><span><b data-t="pulse"></b><small>PUL ♥ · <span data-t="opt"></span></small></span><span class="num"></span></button>
     </div>
     <div class="keys" id="keys"></div>
-    <button class="act gold" id="next"></button>
-  </div>
-</section>
-
-<section class="screen" id="confirm">
-  <header><button class="back" data-back></button><h1 data-t="check"></h1></header>
-  <div class="body">
-    <div class="card"><div class="recap" id="recap"></div></div>
-    <div class="center"><span class="pill" id="verdict" style="font-size:1.2rem"></span></div>
     <div class="warn" id="warn" hidden></div>
-    <div class="card"><div class="when"><div><span class="muted" data-t="when"></span><b id="whenT"></b></div><button class="chip" id="chg" data-t="change"></button></div>
-      <div class="dt" id="dt" hidden><label><span data-t="date"></span><input type="date" id="inD"></label><label><span data-t="time"></span><input type="time" id="inT"></label></div></div>
     <button class="act gold" id="save"></button>
-    <button class="act line" id="fix" data-t="fix"></button>
   </div>
 </section>
 
@@ -222,9 +205,6 @@
     <div class="card center" id="sendInfo"></div>
     <button class="act blue" id="doSend" data-t="doSend" style="min-height:84px"></button>
     <p class="center muted" data-t="sendHelp"></p>
-    <div class="card" id="backup" hidden style="margin-top:14px"><b data-t="bk"></b><p class="muted" data-t="bkS" style="font-size:.9rem;margin:4px 0 12px"></p>
-      <button class="act line" id="bkSave" data-t="bkSave" style="font-size:1.05rem;margin-bottom:10px"></button><button class="act line" id="bkLoad" data-t="bkLoad" style="font-size:1.05rem"></button>
-      <input type="file" id="bkFile" accept=".txt,text/plain" hidden></div>
   </div>
 </section>
 
@@ -248,18 +228,15 @@
       ok: "Tension normale", high: "Tension élevée", low: "Tension basse", sok: "Normale", shigh: "Élevée", slow: "Basse",
       nok: ["normale", "normales"], nhigh: ["élevée", "élevées"], nlow: ["basse", "basses"],
       big: "Grand chiffre", small: "Petit chiffre", pulse: "Pouls", sys: "systolique", dia: "diastolique", opt: "facultatif",
-      askS: "Tapez le GRAND chiffre", hS: "Le premier chiffre, en haut de l'appareil", askDi: "Tapez le PETIT chiffre", hDi: "Le deuxième chiffre, au milieu de l'appareil",
-      askPu: "Tapez le POULS", hPu: "Le chiffre à côté du cœur. Vous pouvez aussi passer.",
-      next: "Suivant", skip: "Passer", del1: "Effacer", newT: "Nouvelle mesure", editT: "Corriger la mesure",
-      check: "Vérifiez", when: "Date et heure", change: "Changer", date: "Date", time: "Heure", save: "Enregistrer", saveAny: "Enregistrer quand même", fix: "Corriger les chiffres",
+      next: "Suivant", del1: "Effacer", newT: "Nouvelle mesure", editT: "Corriger la mesure",
+      date: "Date", time: "Heure", save: "Enregistrer", saveAny: "Enregistrer quand même",
       saved: "Mesure enregistrée", deleted: "Mesure supprimée", saveErr: "La mesure n'a pas pu être enregistrée",
       wInv: "Le petit chiffre est plus élevé que le grand. Sont-ils inversés ?", wS: "Le grand chiffre est inhabituel. Est-il juste ?", wDi: "Le petit chiffre est inhabituel. Est-il juste ?", wPu: "Le pouls est inhabituel. Est-il juste ?", wFut: "Cette date est dans le futur. Est-elle juste ?",
       prev: "Mois précédent", nxt: "Mois suivant", avg: "Moyenne du mois", emptyM: "Aucune mesure ce mois-ci", tap: "Touchez une mesure pour la corriger ou la supprimer.",
       one: "Ma mesure", edit: "Corriger", del: "Supprimer", delQ: "Supprimer cette mesure ?", delYes: "Oui, supprimer", delNo: "Non, la garder",
       pick: "Choisissez le mois à envoyer", doSend: "Envoyer le rapport", sendHelp: "Ensuite, choisissez WhatsApp puis la personne.", cnt: ["mesure", "mesures"],
       prep: "Préparation du rapport…", pdfErr: "Le rapport n'a pas pu être créé", dl: "Rapport téléchargé",
-      bk: "Copie de sécurité", bkS: "Pour ne rien perdre si vous changez de téléphone.", bkSave: "Faire une copie", bkLoad: "Remettre une copie", bkOk: "Copie remise", bkBad: "Ce fichier n'est pas une copie de l'application",
-      insTitle: "Mettre l'application sur l'écran d'accueil", ins1: "En bas ou en haut de Safari, touchez Partager (parfois rangé derrière •••) :", ins2: "Choisissez « Sur l'écran d'accueil ».", ins3: "Touchez « Ajouter ».", ins4: "Fermez Safari et ouvrez l'application avec le cœur bleu.", insNote: "Utilisez toujours l'icône : c'est là que vos mesures sont gardées.",
+      insTitle: "Mettre l'application sur l'écran d'accueil", ins1: "Touchez Partager, en bas ou en haut de l'écran (parfois derrière •••) :", ins2: "Choisissez « Sur l'écran d'accueil ».", ins3: "Touchez « Ajouter ».", ins4: "Fermez cette page et ouvrez l'application avec le cœur bleu.", insNote: "Utilisez toujours l'icône : c'est là que vos mesures sont gardées.",
       rT: "Relevé de tension artérielle", rName: "Nom", rEd: "Édité le", rN: "Nombre de mesures", rAvg: "Moyenne", rMax: "La plus haute", rMin: "La plus basse", rPu: "Pouls moyen", rH: ["Date", "Heure", "Grand", "Petit", "Pouls", "État"],
       rF: "Valeurs en mmHg. Repères à domicile : normale de 90/60 à 134/84, élevée à partir de 135/85.", page: "Page",
       months: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
@@ -273,18 +250,15 @@
       today: "اليوم", yest: "أمس", at: "على الساعة",
       ok: "الضغط عادي", high: "الضغط مرتفع", low: "الضغط منخفض", sok: "عادي", shigh: "مرتفع", slow: "منخفض",
       big: "الرقم الكبير", small: "الرقم الصغير", pulse: "النبض", sys: "الانقباضي", dia: "الانبساطي", opt: "اختياري",
-      askS: "كتابة الرقم الكبير", hS: "الرقم الأول، في أعلى شاشة الجهاز", askDi: "كتابة الرقم الصغير", hDi: "الرقم الثاني، في وسط شاشة الجهاز",
-      askPu: "كتابة النبض", hPu: "الرقم الموجود بجانب القلب. يمكن تجاوزه.",
-      next: "التالي", skip: "تجاوز", del1: "مسح", newT: "قياس جديد", editT: "تصحيح القياس",
-      check: "التأكد من الأرقام", when: "التاريخ والساعة", change: "تغيير", date: "التاريخ", time: "الساعة", save: "حفظ", saveAny: "حفظ رغم ذلك", fix: "تصحيح الأرقام",
+      next: "التالي", del1: "مسح", newT: "قياس جديد", editT: "تصحيح القياس",
+      date: "التاريخ", time: "الساعة", save: "حفظ", saveAny: "حفظ رغم ذلك",
       saved: "تم حفظ القياس", deleted: "تم حذف القياس", saveErr: "تعذر حفظ القياس",
       wInv: "الرقم الصغير أعلى من الرقم الكبير. هل تم عكسهما؟", wS: "الرقم الكبير غير معتاد. هل هو صحيح؟", wDi: "الرقم الصغير غير معتاد. هل هو صحيح؟", wPu: "النبض غير معتاد. هل هو صحيح؟", wFut: "هذا التاريخ في المستقبل. هل هو صحيح؟",
       prev: "الشهر السابق", nxt: "الشهر التالي", avg: "معدل الشهر", emptyM: "لا توجد قياسات هذا الشهر", tap: "لتصحيح قياس أو حذفه، يكفي الضغط عليه.",
       one: "القياس", edit: "تصحيح", del: "حذف", delQ: "هل تريد حذف هذا القياس؟", delYes: "نعم، حذف", delNo: "لا، الاحتفاظ به",
       pick: "اختيار الشهر المراد إرساله", doSend: "إرسال التقرير", sendHelp: "بعد ذلك، يتم اختيار واتساب ثم الشخص.",
       prep: "جارٍ تحضير التقرير…", pdfErr: "تعذر إنشاء التقرير", dl: "تم تنزيل التقرير",
-      bk: "نسخة احتياطية", bkS: "حتى لا تضيع القياسات عند تغيير الهاتف.", bkSave: "إنشاء نسخة", bkLoad: "استرجاع نسخة", bkOk: "تم استرجاع النسخة", bkBad: "هذا الملف ليس نسخة من التطبيق",
-      insTitle: "إضافة التطبيق إلى الشاشة الرئيسية", ins1: "في أسفل أو أعلى سفاري، زر المشاركة (قد يكون داخل •••):", ins2: "اختيار «إضافة إلى الشاشة الرئيسية».", ins3: "الضغط على «إضافة».", ins4: "إغلاق سفاري وفتح التطبيق من أيقونة القلب الأزرق.", insNote: "يجب فتح التطبيق دائمًا من الأيقونة، ففيها تُحفظ القياسات.",
+      insTitle: "إضافة التطبيق إلى الشاشة الرئيسية", ins1: "زر المشاركة، في أسفل الشاشة أو أعلاها (قد يكون داخل •••):", ins2: "اختيار «إضافة إلى الشاشة الرئيسية».", ins3: "الضغط على «إضافة».", ins4: "إغلاق هذه الصفحة وفتح التطبيق من أيقونة القلب الأزرق.", insNote: "يجب فتح التطبيق دائمًا من الأيقونة، ففيها تُحفظ القياسات.",
       rT: "سجل قياسات ضغط الدم", rName: "الاسم", rEd: "تاريخ التقرير", rN: "عدد القياسات", rAvg: "المعدل", rMax: "أعلى قياس", rMin: "أدنى قياس", rPu: "معدل النبض", rH: ["التاريخ", "الساعة", "الكبير", "الصغير", "النبض", "الحالة"],
       rF: "القيم بوحدة ملم زئبق. المرجع في المنزل: عادي من 90/60 إلى 134/84، ومرتفع ابتداءً من 135/85.", page: "صفحة",
       months: ["يناير", "فبراير", "مارس", "أبريل", "ماي", "يونيو", "يوليوز", "غشت", "شتنبر", "أكتوبر", "نونبر", "دجنبر"],
@@ -293,6 +267,7 @@
   };
 
   // ---------- Stockage (même format qu'avant : les anciennes mesures restent lisibles) ----------
+  var NAME = atob(CFG.n || ""); // nom affiché sur le rapport
   var KEY = CFG.key || "mesures_tension", LKEY = KEY + "_langue";
   function load() {
     var raw = null;
@@ -321,7 +296,7 @@
     var y = new Date(); if (d === iso(y)) return t("today");
     y.setDate(y.getDate() - 1); return d === iso(y) ? t("yest") : longDay(d);
   }
-  function longDay(d) { var p = d.split("-"), m = t("months")[p[1] - 1]; return t("days")[new Date(+p[0], p[1] - 1, +p[2]).getDay()] + " " + (+p[2]) + (lang === "fr" && +p[2] === 1 ? "er " : " ") + (lang === "fr" ? m.toLowerCase() : m); }
+  function longDay(d, l) { l = l || lang; var p = d.split("-"), m = T[l].months[p[1] - 1]; return T[l].days[new Date(+p[0], p[1] - 1, +p[2]).getDay()] + " " + (+p[2]) + (l === "fr" && +p[2] === 1 ? "er " : " ") + (l === "fr" ? m.toLowerCase() : m); }
   var num = function (x) { return '<span class="num">' + x + "</span>"; };
   var hour = function (x) { return num(lang === "fr" ? x.replace(":", "h") : x); };
   function month() {
@@ -338,7 +313,7 @@
   function total(n) { return lang === "fr" ? n + " " + T.fr.cnt[n > 1 ? 1 : 0] : t("rN") + ": " + num(n); }
 
   // ---------- Navigation ----------
-  var BACK = { entry: "home", confirm: "entry", history: "home", detail: "history", send: "home" };
+  var BACK = { history: "home", detail: "history", send: "home" };
   function go(s) {
     cur = s; all(".screen").forEach(function (e) { e.classList.toggle("on", e.id === s); });
     window.scrollTo(0, 0); draw();
@@ -346,7 +321,6 @@
   function back() {
     if ($("dlg").classList.contains("on")) { $("dlg").classList.remove("on"); return true; }
     if (cur === "entry") {
-      if (F.f !== "s") { F.f = F.f === "pu" ? "di" : "s"; F.fresh = true; draw(); return true; }
       go(F.id ? "detail" : "home"); return true;
     }
     if (!BACK[cur]) return false;
@@ -363,18 +337,18 @@
     all("[data-month]").forEach(function (e) {
       e.innerHTML = '<h2></h2><button data-m="-1">' + '<span aria-hidden="true">' + (l === "ar" ? "→" : "←") + "</span>" + t("prev") + '</button><button data-m="1">' + t("nxt") + '<span aria-hidden="true">' + (l === "ar" ? "←" : "→") + "</span></button>";
     });
-    $("keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "x"].map(function (k) { return k === "" ? "<span></span>" : '<button class="key' + (k === "x" ? " del" : "") + '" data-k="' + k + '">' + (k === "x" ? t("del1") : k) + "</button>"; }).join("");
+    $("keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, "n", 0, "x"].map(function (k) { return '<button class="key' + (k === "x" ? " del" : k === "n" ? " nx" : "") + '" data-k="' + k + '">' + (k === "x" ? t("del1") : k === "n" ? t("next") : k) + "</button>"; }).join("");
   }
 
   // ---------- Affichage ----------
   function draw() {
     if (!lang) return;
     if (cur === "home") {
+      if (window.renew && !saving) window.renew();
       var x = data.slice().sort(newest)[0];
       $("last").innerHTML = x ? '<p class="muted">' + t("lastT") + "</p>" + full(x) : '<p style="font-weight:700">' + t("none") + '</p><p class="muted">' + t("noneS") + "</p>";
     }
     if (cur === "entry") drawEntry();
-    if (cur === "confirm") drawConfirm();
     if (cur === "history" || cur === "send") {
       var l = month(), st = l.length ? stats(l) : null, isNow = Y === now.getFullYear() && M === now.getMonth();
       all("[data-month]").forEach(function (e) { e.querySelector("h2").innerHTML = t("months")[M] + " " + num(Y); e.querySelector('[data-m="1"]').disabled = isNow; });
@@ -399,61 +373,57 @@
   function find(id) { return data.filter(function (x) { return String(x.id) === String(id); })[0]; }
 
   // ---------- Saisie ----------
-  var F = {};
+  var F = {}, saving = false;
   function startEntry(e) {
     var n = new Date();
     F = e ? { id: e.id, s: "" + e.s, di: "" + e.di, pu: e.pu > 0 ? "" + e.pu : "", d: e.d, t: e.t } : { id: null, s: "", di: "", pu: "", d: iso(n), t: pad(n.getHours()) + ":" + pad(n.getMinutes()) };
-    F.f = "s"; F.fresh = true; $("dt").hidden = true; go("entry");
+    F.f = "s"; F.fresh = true; F.sure = ""; $("inD").value = F.d; $("inT").value = F.t; go("entry");
   }
   function drawEntry() {
-    var k = F.f, C = { s: "S", di: "Di", pu: "Pu" }[k];
     $("entryTitle").textContent = t(F.id ? "editT" : "newT");
-    $("askT").textContent = t("ask" + C); $("askS").textContent = t("h" + C);
-    all("#lcd button").forEach(function (b) { var f = b.getAttribute("data-f"); b.classList.toggle("on", f === k); b.querySelector(".num").textContent = F[f] || (f === k ? "_" : "--"); });
-    $("next").textContent = k === "pu" && !F.pu ? t("skip") : t("next");
-    $("next").disabled = k !== "pu" && !(+F[k] > 0);
+    all("#lcd button").forEach(function (b) { var f = b.getAttribute("data-f"); b.classList.toggle("on", f === F.f); b.querySelector(".num").textContent = F[f] || (f === F.f ? "_" : "--"); });
+    var asked = F.sure && F.sure === sign();
+    $("entry").classList.toggle("odd", !!asked && odd() !== "wFut");
+    $("warn").hidden = !asked; $("warn").textContent = asked ? t(odd()) : "";
+    $("save").textContent = (asked ? "" : "✓ ") + t(asked ? "saveAny" : "save");
+    $("save").disabled = !(+F.s > 0 && +F.di > 0);
   }
+  function step() { F.f = F.f === "s" ? "di" : F.f === "di" ? "pu" : "s"; F.fresh = true; }
   function key(k) {
+    if (k === "n") { step(); return drawEntry(); }
     var v = F.fresh ? "" : F[F.f];
     if (k === "x") v = F.fresh ? "" : v.slice(0, -1); else if (v.length < 3) v = (v + k).replace(/^0+/, "");
-    F[F.f] = v; F.fresh = false; drawEntry();
-  }
-  function next() {
-    if (F.f === "s") F.f = "di"; else if (F.f === "di") F.f = "pu"; else {
-      if (!(+F.s > 0)) F.f = "s"; else if (!(+F.di > 0)) F.f = "di"; else return go("confirm");
-    }
-    F.fresh = true; drawEntry();
+    F[F.f] = v; F.fresh = false;
+    // Chiffre complet (128, 82...) : on passe tout seul à la ligne suivante
+    if (k !== "x" && F.f !== "pu" && (v.length === 3 || (v.length === 2 && +v > 30))) step();
+    drawEntry();
   }
   function vals() {
     var s = +F.s, d = +F.di;
     if (s >= 5 && s <= 30 && d >= 3 && d <= 20) { s *= 10; d *= 10; } // « 13/8 » veut dire 130/80
     return { s: s, di: d, pu: +F.pu || 0 };
   }
-  function drawConfirm() {
-    var v = vals(), s = stat(v.s, v.di), w = "";
-    if (v.di >= v.s) w = "wInv"; else if (v.s < 60 || v.s > 280) w = "wS"; else if (v.di < 30 || v.di > 180) w = "wDi"; else if (v.pu && (v.pu < 30 || v.pu > 220)) w = "wPu"; else if (F.d > iso(new Date())) w = "wFut";
-    $("recap").innerHTML = [["big", v.s], ["small", v.di], ["pulse", v.pu || "--"]].map(function (r) { return "<div><b>" + t(r[0]) + "</b>" + num(r[1]) + "</div>"; }).join("");
-    $("verdict").className = "pill bg-" + s; $("verdict").textContent = SYM[s] + " " + t(s); $("verdict").parentNode.hidden = !!w && w !== "wPu" && w !== "wFut";
-    $("warn").hidden = !w; $("warn").textContent = w ? t(w) : "";
-    $("whenT").innerHTML = day(F.d) + " " + t("at") + " " + hour(F.t);
-    $("chg").hidden = !$("dt").hidden; $("inD").value = F.d; $("inT").value = F.t;
-    $("save").textContent = t(w ? "saveAny" : "save");
+  function sign() { return [F.s, F.di, F.pu, F.d].join("/"); }
+  function odd() { // valeur invraisemblable (faute de frappe) : seul cas où l'on redemande
+    var v = vals();
+    return v.di >= v.s ? "wInv" : v.s < 60 || v.s > 280 ? "wS" : v.di < 30 || v.di > 180 ? "wDi" : v.pu && (v.pu < 30 || v.pu > 220) ? "wPu" : F.d > iso(new Date()) ? "wFut" : "";
   }
   function save() {
+    if (odd() && F.sure !== sign()) { F.sure = sign(); return drawEntry(); }
     var v = vals(), e = { id: F.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d: F.d, t: F.t, s: v.s, di: v.di };
     if (v.pu) e.pu = v.pu;
     var l = data.filter(function (x) { return x.id !== F.id; }); l.push(e);
     if (!store(l)) return toast(t("saveErr"));
     Y = +F.d.slice(0, 4); M = +F.d.slice(5, 7) - 1;
-    go(F.id ? "history" : "home"); toast("✓ " + t("saved"));
+    saving = true; go(F.id ? "history" : "home"); saving = false; toast("✓ " + t("saved"));
   }
   var tt;
   function toast(m) { $("toast").textContent = m; $("toast").classList.add("show"); clearTimeout(tt); tt = setTimeout(function () { $("toast").classList.remove("show"); }, 2600); }
 
   // ---------- Rapport PDF : pages dessinées puis assemblées, identique sur Android et iPhone ----------
   var RF = 'Roboto, -apple-system, "Segoe UI", system-ui, sans-serif';
-  function pages(l) {
-    var W = 595, H = 842, K = 2.2, R = lang === "ar", st = stats(l), out = [], c, cv, y, n = 0;
+  function pages(l) { // toujours en français, pour le médecin
+    var W = 595, H = 842, K = 2.2, R = false, t = function (k) { return T.fr[k]; }, st = stats(l), out = [], c, cv, y, n = 0;
     var COL = { ok: "#17784C", high: "#B0354A", low: "#6B3FAB" }, BG = { ok: "#E1F2E9", high: "#F8E3E6", low: "#EEE6FA" };
     // x est compté depuis le début de la ligne (gauche en français, droite en arabe)
     function tx(s, x, yy, size, col, bold, al, ltr) {
@@ -471,7 +441,7 @@
     page();
     var g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "#141F4D"); g.addColorStop(1, "#2A3F8F"); c.fillStyle = g; c.fillRect(0, 0, W, 92); c.fillStyle = "#C9982E"; c.fillRect(0, 92, W, 3);
     tx(t("rT"), 40, 42, 20, "#fff", 1); tx(t("months")[M] + " " + Y, 40, 70, 15, "#F1D27F", 1); tx("نبض", 555, 48, 30, "#F1D27F", 2, "e"); tx(t("rEd") + " " + sh(iso(new Date())), 555, 74, 9.5, "#D8DCEF", 0, "e");
-    tx(t("rName") + " : " + ((R ? CFG.nameAr : CFG.nameFr) || "................................................"), 40, 121, 13, "#18214A", 1);
+    tx(t("rName") + " : " + NAME, 40, 121, 13, "#18214A", 1);
     [["rN", st.n, null, ""], ["rAvg", st.s + " / " + st.d, st.st, st.p ? t("rPu") + " : " + st.p : ""], ["rMax", st.max.s + " / " + st.max.di, stat(st.max.s, st.max.di), sh(st.max.d)], ["rMin", st.min.s + " / " + st.min.di, stat(st.min.s, st.min.di), sh(st.min.d)]].forEach(function (b, i) {
       var x = 40 + i * 131.25; box(x, 136, 121, 66, b[2] ? BG[b[2]] : "#F6F1E2"); tx(t(b[0]), x + 10, 153, 9.5, "#545B7C"); tx("" + b[1], x + 10, 177, 17, b[2] ? COL[b[2]] : "#18214A", 1, "s", 1); tx(b[3], x + 10, 193, 9, "#545B7C", 0, "s", /^\d/.test(b[3]));
     });
@@ -480,7 +450,7 @@
     l.slice().reverse().forEach(function (x, i) {
       if (y + 22 > 796) { page(); y = 40; head(); }
       var s = stat(x.s, x.di); if (i % 2) box(40, y, 515, 22, "#FBF7EC"); box(40, y + 2, 3, 18, COL[s]);
-      tx(longDay(x.d), cx[0], y + 15, 10.5, "#18214A"); tx(lang === "fr" ? x.t.replace(":", "h") : x.t, cx[1], y + 15, 10.5, "#18214A", 0, "s", 1);
+      tx(longDay(x.d, "fr"), cx[0], y + 15, 10.5, "#18214A"); tx(x.t.replace(":", "h"), cx[1], y + 15, 10.5, "#18214A", 0, "s", 1);
       tx("" + x.s, cx[2], y + 15, 12, COL[s], 1, "c"); tx("" + x.di, cx[3], y + 15, 12, COL[s], 1, "c"); tx(x.pu > 0 ? "" + x.pu : "—", cx[4], y + 15, 11, "#18214A", 0, "c");
       box(cx[5] - 36, y + 3, 72, 16, BG[s]); tx(SYM[s] + " " + t("s" + s), cx[5], y + 15, 10, COL[s], 1, "c"); y += 22;
     });
@@ -510,20 +480,9 @@
   function sendPdf() {
     var l = month(); if (!l.length) return;
     try {
-      var name = "Tension_" + (CFG.file ? CFG.file + "_" : "") + Y + "-" + pad(M + 1) + ".pdf", b = pdf(pages(l));
+      var name = "Tension_" + NAME.replace(/ /g, "_") + "_" + Y + "-" + pad(M + 1) + ".pdf", b = pdf(pages(l));
       if (A) { if (!A.sharePdfData(name, btoa(b), t("doSend"))) toast(t("pdfErr")); } else deliver(name, "application/pdf", b, t("dl"));
     } catch (e) { console.error(e); toast(t("pdfErr")); }
-  }
-
-  // ---------- Copie de sécurité (version iPhone) ----------
-  function valid(x) { return x && /^\d{4}-\d\d-\d\d$/.test(x.d) && /^\d\d:\d\d$/.test(x.t) && x.s > 0 && x.di > 0 && x.id; }
-  function restore(txt) {
-    try {
-      var o = JSON.parse(txt); if (o.app !== "nabd" || !Array.isArray(o.mesures)) throw 0;
-      var ids = {}, l = data.slice(); l.forEach(function (x) { ids[x.id] = 1; });
-      o.mesures.filter(valid).forEach(function (x) { if (!ids[x.id]) { var e = { id: String(x.id), d: x.d, t: x.t, s: +x.s, di: +x.di }; if (x.pu > 0) e.pu = +x.pu; l.push(e); } });
-      if (!store(l)) throw 0; draw(); toast("✓ " + t("bkOk"));
-    } catch (e) { toast(t("bkBad")); }
   }
 
   // ---------- Événements ----------
@@ -541,16 +500,12 @@
   function thisMonth() { now = new Date(); Y = now.getFullYear(); M = now.getMonth(); }
   var on = function (i, f) { $(i).addEventListener("click", f); };
   on("goAdd", function () { startEntry(null); }); on("goHist", function () { thisMonth(); go("history"); }); on("goSend", function () { thisMonth(); go("send"); });
-  on("next", next); on("save", save); on("fix", function () { F.f = "s"; F.fresh = true; go("entry"); });
-  on("chg", function () { $("dt").hidden = false; drawConfirm(); });
-  $("inD").addEventListener("change", function () { if (this.value) F.d = this.value; drawConfirm(); });
-  $("inT").addEventListener("change", function () { if (this.value) F.t = this.value.slice(0, 5); drawConfirm(); });
+  on("save", save);
+  $("inD").addEventListener("change", function () { if (this.value) F.d = this.value; else this.value = F.d; drawEntry(); });
+  $("inT").addEventListener("change", function () { if (this.value) F.t = this.value.slice(0, 5); else this.value = F.t; drawEntry(); });
   on("edit", function () { startEntry(find(sel)); }); on("del", function () { $("dlg").classList.add("on"); }); on("delNo", back);
   on("delYes", function () { $("dlg").classList.remove("on"); if (!store(data.filter(function (x) { return String(x.id) !== String(sel); }))) return toast(t("saveErr")); go("history"); toast(t("deleted")); });
   on("doSend", function () { if (A) { toast(t("prep")); setTimeout(sendPdf, 60); } else sendPdf(); }); // iPhone : partage dans le geste même
-  on("bkSave", function () { deliver("Nabd_copie_" + iso(new Date()) + ".txt", "text/plain", JSON.stringify({ app: "nabd", mesures: data }), t("dl")); });
-  on("bkLoad", function () { $("bkFile").click(); });
-  $("bkFile").addEventListener("change", function () { var f = this.files[0], r = new FileReader(); this.value = ""; if (f) { r.onload = function () { restore(r.result); }; r.readAsText(f); } });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { now = new Date(); draw(); } });
 
   // ---------- Démarrage ----------
@@ -558,10 +513,14 @@
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), alone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
     return !A && ios && !alone ? "install" : "home";
   }
-  $("backup").hidden = !!A;
   if (document.fonts && document.fonts.load) document.fonts.load('700 30px "Ruqaa"', "نبض");
   if (!A && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-  if (!A && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+  if (!A && "serviceWorker" in navigator && location.protocol === "https:") {
+    var had = !!navigator.serviceWorker.controller, fresh = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (had) { fresh = true; if (cur === "home") location.reload(); } had = true; });
+    window.renew = function () { if (fresh) location.reload(); };
+    navigator.serviceWorker.register("sw.js").then(function (r) { document.addEventListener("visibilitychange", function () { if (!document.hidden) r.update().catch(function () {}); }); }).catch(function () {});
+  }
   if (lang) { setLang(lang); go(start()); } else go("lang");
 })();
 </script>
